@@ -1,0 +1,94 @@
+IMPLEMENTATION REQUIREMENTS FOR PAWEL.CODES
+==========================================
+
+## Purpose
+This repository serves as the GitHub Pages site for pawel.codes domain, providing routing/redirects to other repositories while also hosting the main website content.
+
+## GitHub Pages Configuration
+
+1. Repository Name: Must be "pawel.codes" to match the custom domain
+2. Enable GitHub Pages from Settings → Pages
+3. Source: Deploy from main branch
+4. Add CNAME file containing: pawel.codes
+
+## Required Files
+
+### CNAME (root directory)
+```
+pawel.codes
+```
+
+### _config.yml (root directory)
+```yaml
+plugins:
+  - jekyll-redirect-from
+
+# Any other Jekyll configuration for the main site
+```
+
+## Redirect Implementation for Decommission Tool
+
+### Option 1: HTML Redirect (Simple)
+Create file: `/decommission.html`
+```html
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="refresh" content="0; url=https://raw.githubusercontent.com/YOUR-GITHUB-USERNAME/machine-decommission-tools/main/scripts/decommission.sh">
+    <title>Redirecting...</title>
+</head>
+<body>
+    <p>Redirecting to decommission tool...</p>
+</body>
+</html>
+```
+
+### Option 2: Jekyll Redirect (Cleaner)
+Create file: `/decommission.md`
+```markdown
+---
+permalink: /decommission
+redirect_to: https://raw.githubusercontent.com/YOUR-GITHUB-USERNAME/machine-decommission-tools/main/scripts/decommission.sh
+---
+```
+
+## URL Routing Requirements
+
+The following URLs must work:
+- https://pawel.codes/decommission → Redirects to raw decommission.sh script
+
+## Integration with Main Site
+
+- The redirect files should not interfere with the main site design
+- Place redirect files in root directory or a dedicated redirects folder
+- The main site can use any Jekyll theme or custom design
+- Redirects are handled separately from the main site content
+
+## DNS Configuration
+
+Point pawel.codes to GitHub Pages:
+- CNAME record: pawel.codes → YOUR-GITHUB-USERNAME.github.io
+- Or A records to GitHub Pages IPs:
+  - 185.199.108.153
+  - 185.199.109.153
+  - 185.199.110.153
+  - 185.199.111.153
+
+## Testing
+
+After deployment, verify:
+```bash
+curl -I https://pawel.codes/decommission
+# Should return 301/302 redirect to the raw script URL
+
+curl -sSL pawel.codes/decommission | head -n 5
+# Should display the first 5 lines of the decommission script
+```
+
+## Notes for Site Developer
+
+- Feel free to design the main pawel.codes site however you like
+- The redirect functionality is independent of the site design
+- You can organize redirects in a subfolder if preferred (e.g., /redirects/decommission.html)
+- Consider adding a tools or utilities page that documents available redirects
+- The decommission redirect is for the machine-decommission-tools repository
