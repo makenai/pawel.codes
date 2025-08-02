@@ -78,6 +78,11 @@ body {
   align-items: center;
 }
 
+/* Input display - preserve spaces */
+#input-display {
+  white-space: pre;
+}
+
 /* Cursor */
 .c64-cursor {
   display: inline-block;

@@ -3301,7 +3301,35 @@
       window.addEventListener('focusin', function() {
         timer_offset = timer_halted - (new Date().getTime() / 1000);
       });
-      window.Basic = Interpret;
+      // Simple monkeypatch to enable persistent state between BASIC executions
+      const originalInterpret = Interpret;
+      
+      // Store all BASIC code that's been executed
+      window.BasicState = {
+        allCode: '',
+        lineNumber: 10
+      };
+      
+      // Custom interpret function that maintains state
+      window.Basic = function(code, canvas) {
+        // For immediate mode (no line number), accumulate and re-run all code
+        if (!code.match(/^\s*\d+\s+/)) {
+          // Add to accumulated code
+          window.BasicState.allCode += code + '\n';
+          
+          // Re-interpret all accumulated code
+          return originalInterpret(window.BasicState.allCode, canvas);
+        } else {
+          // Line numbered code - just run it normally
+          return originalInterpret(code, canvas);
+        }
+      };
+      
+      // Function to clear state
+      window.BasicClearState = function() {
+        window.BasicState.allCode = '';
+        window.BasicState.lineNumber = 10;
+      };
     } else {
       exports.Basic = function(code) {
         Interpret(code, null);

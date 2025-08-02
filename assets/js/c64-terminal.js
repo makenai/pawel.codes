@@ -274,19 +274,36 @@ READY.<br>
                 clear: () => output.innerHTML = ''
             };
             
-            // Create output div for wwwbasic
-            const outputDiv = document.createElement('div');
-            outputDiv.style.display = 'none';
-            document.body.appendChild(outputDiv);
             
-            // Set up wwwbasic console
-            window.print = (text) => print(text);
+            // Override console for BASIC output
+            const originalLog = console.log;
+            console.log = (msg) => {
+                if (msg !== undefined && msg !== null) {
+                    print(String(msg));
+                }
+            };
+            
+            // Override print function for wwwbasic
+            window.print = function(text) {
+                if (text !== undefined && text !== null) {
+                    print(String(text));
+                }
+            };
+            
+            // Add CLS support
+            window.cls = () => {
+                output.innerHTML = '';
+            };
             
             // Run the code with wwwbasic
-            window.basic(code, outputDiv);
+            // Pass null for canvas to run in text-only mode
+            window.Basic(code, null);
             
-            // Clean up
-            document.body.removeChild(outputDiv);
+            // Restore console and overrides
+            console.log = originalLog;
+            delete window.print;
+            delete window.cls;
+            
         } catch (e) {
             print('?ERROR IN LINE ' + (e.lineNumber || '???'));
             console.error(e);

@@ -31,7 +31,7 @@ const Commands = {
     
     // DIR command (alias for LOAD "$")
     DIR: function(terminal) {
-        this['LOAD "$'](terminal);
+        this['LOAD "$"'](terminal);
     },
     
     // LOAD "$" command - list programs
@@ -56,9 +56,13 @@ const Commands = {
         terminal.clear();
     },
     
-    // NEW command - clear program
+    // NEW command - clear program and variables
     NEW: function(terminal) {
         terminal.clearProgram();
+        // Also clear BASIC variable state for a complete reset
+        if (window.BasicClearState) {
+            window.BasicClearState();
+        }
         terminal.print('READY.');
     }
 };
