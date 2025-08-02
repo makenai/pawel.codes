@@ -34,28 +34,35 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #352879;
+  background-color: #000000; /* Black for space */
+  position: relative;
+  overflow: hidden;
 }
 
 /* Screen Border (TV-like effect) */
 .c64-screen {
-  width: 672px; /* 40 chars * 16px + padding */
-  height: 500px; /* 25 rows * 16px + padding */
+  width: calc(100% - 80px);
+  height: calc(100% - 80px);
+  max-width: calc((100vh - 80px) * 1.33); /* 4:3 aspect ratio */
+  max-height: calc((100vw - 80px) * 0.75); /* 4:3 aspect ratio */
   background-color: #352879;
-  border: 32px solid #6C5EB5;
-  border-radius: 8px;
   position: relative;
-  box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+  display: flex;
+  flex-direction: column;
+  border: 40px solid #6C5EB5;
+  box-sizing: border-box;
 }
 
 /* Terminal Display Area */
 .c64-display {
   width: 100%;
   height: 100%;
-  padding: 16px;
+  padding: 5%;
   overflow-y: auto;
   overflow-x: hidden;
   position: relative;
+  font-size: calc(100vw / 40); /* Scale font to fit ~40 chars */
+  max-font-size: calc(100vh / 25); /* But don't exceed ~25 lines */
 }
 
 /* Terminal Output */
@@ -74,8 +81,8 @@ body {
 /* Cursor */
 .c64-cursor {
   display: inline-block;
-  width: 16px;
-  height: 16px;
+  width: 1em;
+  height: 1em;
   background-color: #6C5EB5;
   animation: cursor-blink 1s step-start infinite;
   vertical-align: text-bottom;
@@ -114,20 +121,54 @@ body {
   scrollbar-width: none;
 }
 
-/* Responsive Design */
-@media (max-width: 768px) {
-  .c64-screen {
-    width: calc(100vw - 32px);
-    height: calc(100vh - 32px);
-    border-width: 16px;
-  }
-  
+/* Responsive font sizing */
+@media (min-aspect-ratio: 4/3) {
+  /* Wider than 4:3 - constrain by height */
   .c64-display {
-    font-size: 14px;
+    font-size: calc((100vh - 160px) / 30);
   }
-  
-  .c64-cursor {
-    width: 14px;
-    height: 14px;
+}
+
+@media (max-aspect-ratio: 4/3) {
+  /* Taller than 4:3 - constrain by width */
+  .c64-display {
+    font-size: calc((100vw - 160px) / 45);
   }
+}
+
+/* Minimum font size for readability */
+.c64-display {
+  min-font-size: 12px;
+}
+
+/* Starfield Background */
+.stars {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.star {
+  position: absolute;
+  border-radius: 50%;
+}
+
+/* Star color classes for variation */
+.star-white {
+  background-color: #FFFFFF;
+}
+
+.star-blue {
+  background-color: #B8D4FF;
+}
+
+.star-yellow {
+  background-color: #FFFACD;
+}
+
+.star-red {
+  background-color: #FFB8B8;
 }

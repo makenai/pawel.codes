@@ -26,19 +26,38 @@
         input.addEventListener('input', handleInput);
         input.addEventListener('keydown', handleKeyDown);
         
+        // Initialize starfield
+        createStarfield();
+        
         // Randomize the startup message
         randomizeStartupStats();
     }
     
     // Randomize startup statistics for fun
     function randomizeStartupStats() {
-        const ram = 64 + Math.floor(Math.random() * 128);
-        const free = 38911 + Math.floor(Math.random() * 1000) - 500;
-        const version = 1 + Math.floor(Math.random() * 3);
+        const stats = [
+            [Math.floor(Math.random() * 9999) + 1000, 'ENTROPY BITS', Math.floor(Math.random() * 32768) + 1000, 'BITS FREE'],
+            [Math.floor(Math.random() * 512) + 256, 'CAFFEINE MG', Math.floor(Math.random() * 256) + 100, 'MG FREE'],
+            [Math.floor(Math.random() * 42) + 1, 'QUBITS READY', Math.floor(Math.random() * 1024) + 100, 'QUANTUM FREE'],
+            [Math.floor(Math.random() * 1337) + 100, 'NEUTRINOS', Math.floor(Math.random() * 9999) + 1000, 'DETECTED'],
+            [Math.floor(Math.random() * 8) + 3, 'PIZZA SLICES', Math.floor(Math.random() * 5) + 1, 'REMAINING'],
+            [Math.floor(Math.random() * 1024) + 256, 'STACK DEPTH', Math.floor(Math.random() * 512) + 100, 'CALLS FREE'],
+            [Math.floor(Math.random() * 99) + 10, 'RUBBER DUCKS', Math.floor(Math.random() * 50) + 10, 'DEBUGGING'],
+            [Math.floor(Math.random() * 88) + 1, 'TIME LOOPS', Math.floor(Math.random() * 44) + 1, 'RESOLVED'],
+            [Math.floor(Math.random() * 50) + 10, 'BTC IGNORED', Math.floor(Math.random() * 100000) + 10000, 'SATOSHI'],
+            [Math.floor(Math.random() * 99) + 1, 'REGEX', Math.floor(Math.random() * 50) + 10, 'ESCAPED'],
+            [Math.floor(Math.random() * 100) + 1, 'CONFIDENCE', 100 - Math.floor(Math.random() * 50), '% FAKED'],
+            [Math.floor(Math.random() * 3600) + 600, 'DEADLINE', Math.floor(Math.random() * 86400) + 3600, 'SECONDS'],
+            [Math.floor(Math.random() * 404) + 1, 'SEGFAULTS', Math.floor(Math.random() * 200) + 100, 'CAUGHT'],
+            [Math.floor(Math.random() * 2) + 1, 'UNCERTAINTY', Math.floor(Math.random() * 100) + 50, '% PROBABLE'],
+            [Math.floor(Math.random() * 10) + 1, 'MONADS', Math.floor(Math.random() * 5) + 1, 'UNWRAPPED']
+        ];
+        
+        const stat = stats[Math.floor(Math.random() * stats.length)];
         
         output.innerHTML = `<div class="c64-text">
-**** WWW COMMODORE 64 BASIC V${version} ****<br><br>
-${ram}K RAM SYSTEM  ${free} BASIC BYTES FREE<br><br>
+**** WWW BASIC V1.1 ****<br><br>
+${stat[0]}K ${stat[1]}  ${stat[2]} ${stat[3]}<br><br>
 READY.<br>
 </div>`;
     }
@@ -143,6 +162,47 @@ READY.<br>
             input.value = '';
             currentInput = '';
             inputDisplay.textContent = '';
+        }
+    }
+    
+    // Create static starfield background
+    function createStarfield() {
+        const starfield = document.getElementById('starfield');
+        const numStars = 150;
+        const colors = ['star-white', 'star-blue', 'star-yellow', 'star-red'];
+        const colorWeights = [70, 15, 10, 5]; // Percentage weights for each color
+        
+        for (let i = 0; i < numStars; i++) {
+            const star = document.createElement('div');
+            
+            // Choose color based on weights
+            const rand = Math.random() * 100;
+            let colorIndex = 0;
+            let weightSum = 0;
+            for (let j = 0; j < colorWeights.length; j++) {
+                weightSum += colorWeights[j];
+                if (rand < weightSum) {
+                    colorIndex = j;
+                    break;
+                }
+            }
+            
+            star.className = 'star ' + colors[colorIndex];
+            
+            // Random position
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            
+            // Random size (0.5-2.5px)
+            const size = Math.random() * 2 + 0.5;
+            star.style.width = size + 'px';
+            star.style.height = size + 'px';
+            
+            // Vary opacity based on size and color
+            const baseOpacity = size / 2.5;
+            star.style.opacity = colorIndex === 0 ? baseOpacity : baseOpacity * 0.8;
+            
+            starfield.appendChild(star);
         }
     }
     
