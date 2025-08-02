@@ -3,6 +3,7 @@ title: "PAWEL.CODES"
 description: "Commodore 64 BASIC Online"
 url: "https://pawel.codes"
 baseurl: ""
+repository: "makenai/pawel.codes"
 
 # GitHub Pages settings
 github:
