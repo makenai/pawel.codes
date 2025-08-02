@@ -13,6 +13,8 @@
     let currentInput = '';
     let history = [];
     let historyIndex = -1;
+    let currentProgram = '';
+    let basicInterpreter = null;
     
     // Initialize
     function init() {
@@ -116,25 +118,61 @@ READY.<br>
         display.scrollTop = display.scrollHeight;
     }
     
-    // Execute command (stub for now)
+    // Execute command
     function executeCommand(command) {
-        // This is where we'll integrate with commands.js, programs.js, and wwwbasic
-        // For now, just echo back
-        if (command === 'HELP') {
-            print('\nAVAILABLE COMMANDS:');
-            print('HELP     - SHOW THIS MESSAGE');
-            print('DIR      - LIST PROGRAMS');
-            print('CREDITS  - SHOW CREDITS');
-            print('\nMORE FEATURES COMING SOON!\n');
-        } else if (command === 'DIR' || command === 'LOAD "$"') {
-            print('\nLOADING DIRECTORY...');
-            print('NO PROGRAMS FOUND YET\n');
-        } else if (command === 'CREDITS') {
-            print('\nPAWEL.CODES C64 BASIC');
-            print('BUILT WITH:');
-            print('- WWWBASIC BY GOOGLE');
-            print('- C64 FONTS BY STYLE64.ORG\n');
-        } else {
+        // Check if it's a line number (program entry)
+        const lineMatch = command.match(/^(\d+)\s+(.*)$/);
+        if (lineMatch) {
+            const lineNum = lineMatch[1];
+            const lineCode = lineMatch[2];
+            addProgramLine(lineNum, lineCode);
+            return;
+        }
+        
+        // Create terminal interface for commands
+        const terminal = {
+            print: print,
+            clear: () => { output.innerHTML = ''; },
+            clearProgram: () => { currentProgram = ''; },
+            getPrograms: () => Programs
+        };
+        
+        // Check built-in commands first
+        if (Commands[command]) {
+            Commands[command](terminal);
+            return;
+        }
+        
+        // Check for RUN command with program name
+        if (command.startsWith('RUN ')) {
+            const progName = command.substring(4).toUpperCase();
+            runProgram(progName);
+            return;
+        }
+        
+        // Check if it's just a program name
+        const prog = Programs.find(p => p.name.toUpperCase() === command + '.BAS');
+        if (prog) {
+            loadAndRunProgram(prog);
+            return;
+        }
+        
+        // Handle LIST command
+        if (command === 'LIST') {
+            listProgram();
+            return;
+        }
+        
+        // Handle RUN command
+        if (command === 'RUN') {
+            runCurrentProgram();
+            return;
+        }
+        
+        // Try to execute as immediate BASIC command
+        try {
+            runBasicCommand(command);
+        } catch (e) {
             print('?SYNTAX ERROR');
         }
     }
@@ -162,6 +200,106 @@ READY.<br>
             input.value = '';
             currentInput = '';
             inputDisplay.textContent = '';
+        }
+    }
+    
+    // Add a line to the current program
+    function addProgramLine(lineNum, code) {
+        const lines = currentProgram.split('\n').filter(line => line.trim());
+        const newLine = `${lineNum} ${code}`;
+        
+        // Remove existing line with same number
+        const filtered = lines.filter(line => {
+            const match = line.match(/^(\d+)/);
+            return !match || match[1] !== lineNum;
+        });
+        
+        // Add new line and sort
+        filtered.push(newLine);
+        filtered.sort((a, b) => {
+            const numA = parseInt(a.match(/^(\d+)/)[1]);
+            const numB = parseInt(b.match(/^(\d+)/)[1]);
+            return numA - numB;
+        });
+        
+        currentProgram = filtered.join('\n');
+    }
+    
+    // List current program
+    function listProgram() {
+        if (!currentProgram) {
+            print('NO PROGRAM IN MEMORY');
+        } else {
+            print('\n' + currentProgram + '\n');
+        }
+    }
+    
+    // Run current program
+    function runCurrentProgram() {
+        if (!currentProgram) {
+            print('NO PROGRAM IN MEMORY');
+            return;
+        }
+        runBasicCode(currentProgram);
+    }
+    
+    // Load and run a named program
+    function loadAndRunProgram(prog) {
+        currentProgram = prog.code;
+        print(`LOADING ${prog.name}...`);
+        runBasicCode(prog.code);
+    }
+    
+    // Run a program by name
+    function runProgram(name) {
+        const prog = Programs.find(p => 
+            p.name.toUpperCase() === name.toUpperCase() || 
+            p.name.toUpperCase() === name.toUpperCase() + '.BAS'
+        );
+        
+        if (prog) {
+            loadAndRunProgram(prog);
+        } else {
+            print('?FILE NOT FOUND');
+        }
+    }
+    
+    // Run BASIC code using wwwbasic
+    function runBasicCode(code) {
+        try {
+            // Create a custom console for BASIC output
+            const customConsole = {
+                log: (msg) => print(msg),
+                error: (msg) => print('?ERROR: ' + msg),
+                clear: () => output.innerHTML = ''
+            };
+            
+            // Create output div for wwwbasic
+            const outputDiv = document.createElement('div');
+            outputDiv.style.display = 'none';
+            document.body.appendChild(outputDiv);
+            
+            // Set up wwwbasic console
+            window.print = (text) => print(text);
+            
+            // Run the code with wwwbasic
+            window.basic(code, outputDiv);
+            
+            // Clean up
+            document.body.removeChild(outputDiv);
+        } catch (e) {
+            print('?ERROR IN LINE ' + (e.lineNumber || '???'));
+            console.error(e);
+        }
+    }
+    
+    // Run immediate BASIC command
+    function runBasicCommand(command) {
+        try {
+            runBasicCode(command);
+        } catch (e) {
+            // Silent fail, will be caught by caller
+            throw e;
         }
     }
     
