@@ -1,0 +1,40 @@
+# Jekyll configuration for pawel.codes
+title: "PAWEL.CODES"
+description: "Commodore 64 BASIC Online"
+url: "https://pawel.codes"
+baseurl: ""
+
+# GitHub Pages settings
+github:
+  username: makenai
+
+# Plugins
+plugins:
+  - jekyll-redirect-from
+
+# Exclude files from build
+exclude:
+  - README.md
+  - CLAUDE.md
+  - REDIRECT_GUIDE.md
+  - implementation-requirements.txt
+  - .gitignore
+  - Gemfile
+  - Gemfile.lock
+
+# Include underscore folders
+include:
+  - _redirects
+
+# Default settings
+defaults:
+  - scope:
+      path: "_redirects"
+    values:
+      layout: "redirect"
+
+# Collections
+collections:
+  redirects:
+    output: true
+    permalink: /:name

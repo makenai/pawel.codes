@@ -34,7 +34,7 @@ Create file: `/decommission.html`
 <!DOCTYPE html>
 <html>
 <head>
-    <meta http-equiv="refresh" content="0; url=https://raw.githubusercontent.com/YOUR-GITHUB-USERNAME/machine-decommission-tools/main/scripts/decommission.sh">
+    <meta http-equiv="refresh" content="0; url=https://raw.githubusercontent.com/makenai/machine-decommission-tools/main/scripts/decommission.sh">
     <title>Redirecting...</title>
 </head>
 <body>
@@ -48,7 +48,7 @@ Create file: `/decommission.md`
 ```markdown
 ---
 permalink: /decommission
-redirect_to: https://raw.githubusercontent.com/YOUR-GITHUB-USERNAME/machine-decommission-tools/main/scripts/decommission.sh
+redirect_to: https://raw.githubusercontent.com/makenai/machine-decommission-tools/main/scripts/decommission.sh
 ---
 ```
 
@@ -67,7 +67,7 @@ The following URLs must work:
 ## DNS Configuration
 
 Point pawel.codes to GitHub Pages:
-- CNAME record: pawel.codes → YOUR-GITHUB-USERNAME.github.io
+- CNAME record: pawel.codes → makenai.github.io
 - Or A records to GitHub Pages IPs:
   - 185.199.108.153
   - 185.199.109.153

@@ -1,0 +1,12 @@
+# Redirect configuration
+# Add new redirects here to automatically generate redirect pages
+
+redirects:
+  - name: decommission
+    url: https://raw.githubusercontent.com/makenai/machine-decommission-tools/main/scripts/decommission.sh
+    description: Machine decommission script
+    
+# Future redirects can be added here:
+# - name: example
+#   url: https://example.com
+#   description: Example redirect
